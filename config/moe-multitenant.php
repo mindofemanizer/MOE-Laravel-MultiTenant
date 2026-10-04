@@ -79,11 +79,15 @@ return [
     | Super Admin Flag
     |--------------------------------------------------------------------------
     |
-    | The column name on the users table that indicates a super admin.
-    | Super admins bypass tenant scoping and can access all tenants.
+    | Nama kolom pada tabel users yang menandai super admin.
+    |
+    | CATATAN: fitur bypass tenant scoping untuk super admin BELUM
+    | diimplementasikan. Isi null untuk mematikannya. Bila diisi nama kolom,
+    | nilainya hanya disimpan sebagai referensi — belum ada efek runtime.
+    | Untuk bypass saat ini gunakan: Model::allTenants().
     |
     */
-    'super_admin_flag' => 'is_super_admin',
+    'super_admin_flag' => null,
 
     /*
     |--------------------------------------------------------------------------

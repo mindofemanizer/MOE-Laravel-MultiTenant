@@ -7,6 +7,7 @@ namespace Moe\MultiTenant;
 use Illuminate\Support\ServiceProvider;
 use Moe\MultiTenant\Contracts\TenantContextInterface;
 use Moe\MultiTenant\Services\TenantContext;
+use Moe\MultiTenant\Services\TenantService;
 
 class MultiTenantServiceProvider extends ServiceProvider
 {
@@ -19,6 +20,10 @@ class MultiTenantServiceProvider extends ServiceProvider
         });
 
         $this->app->alias(TenantContextInterface::class, 'moe.tenant');
+
+        $this->app->singleton(TenantService::class, function ($app) {
+            return new TenantService($app->make(TenantContextInterface::class));
+        });
     }
 
     public function boot(): void

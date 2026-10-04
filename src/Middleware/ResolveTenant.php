@@ -7,10 +7,11 @@ namespace Moe\MultiTenant\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Moe\MultiTenant\Contracts\TenantContextInterface;
+use Moe\MultiTenant\Contracts\TenantResolverInterface;
 use Moe\MultiTenant\Exceptions\TenantInactiveException;
 use Moe\MultiTenant\Exceptions\TenantNotFoundException;
 
-class ResolveTenant
+class ResolveTenant implements TenantResolverInterface
 {
     public function __construct(
         protected TenantContextInterface $context
@@ -19,10 +20,6 @@ class ResolveTenant
     public function handle(Request $request, Closure $next)
     {
         $tenant = $this->resolve($request);
-
-        if (! $tenant) {
-            throw new TenantNotFoundException($this->getIdentifier($request));
-        }
 
         if (! $tenant->is_active) {
             throw new TenantInactiveException($tenant->name);
@@ -33,17 +30,23 @@ class ResolveTenant
         return $next($request);
     }
 
-    protected function resolve(Request $request)
+    public function resolve(Request $request): mixed
     {
         $mode = config('moe-multitenant.detection_mode', 'header');
         $tenantModel = $this->getTenantModel();
 
-        return match ($mode) {
+        $tenant = match ($mode) {
             'subdomain' => $this->resolveFromSubdomain($request, $tenantModel),
             'path' => $this->resolveFromPath($request, $tenantModel),
             'session' => $this->resolveFromSession($request, $tenantModel),
             default => $this->resolveFromHeader($request, $tenantModel),
         };
+
+        if ($tenant) {
+            return $tenant;
+        }
+
+        throw new TenantNotFoundException($this->getIdentifier($request));
     }
 
     protected function resolveFromHeader(Request $request, $model)

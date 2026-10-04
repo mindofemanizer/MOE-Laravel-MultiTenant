@@ -18,26 +18,56 @@ trait BelongsToTenant
         static::addGlobalScope(new TenantScope());
 
         static::creating(function (Model $model) {
-            if (! $model->{$model->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id')}) {
-                $model->forceFill([
-                    $model->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id') => Tenant::id(),
-                ]);
+            $column = $model->getTenantColumnName();
+
+            if ($model->{$column}) {
+                return;
             }
+
+            $tenantId = Tenant::id();
+
+            // Tanpa tenant aktif, jangan simpan null diam-diam — beri pesan
+            // yang jelas alih-alih membiarkan error constraint database.
+            if (! $tenantId) {
+                throw new \RuntimeException(sprintf(
+                    'Tidak dapat menyimpan [%s]: tidak ada tenant aktif di context. '
+                    .'Set tenant terlebih dahulu via Tenant::set() atau isi kolom [%s] secara manual.',
+                    $model::class,
+                    $column
+                ));
+            }
+
+            $model->forceFill([$column => $tenantId]);
         });
+    }
+
+    /**
+     * Nama kolom yang menyimpan tenant id pada model ini.
+     *
+     * Dapat di-override di model dengan mendefinisikan properti
+     * `protected $tenantColumn = 'nama_kolom';`
+     */
+    public function getTenantColumnName(): string
+    {
+        if (isset($this->tenantColumn)) {
+            return $this->tenantColumn;
+        }
+
+        return config('moe-multitenant.tenant_column', 'tenant_id');
     }
 
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(
             config('moe-multitenant.tenant_model', TenantModel::class),
-            $this->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id')
+            $this->getTenantColumnName()
         );
     }
 
     public function scopeByTenant(Builder $query, string $tenantId): Builder
     {
         return $query->where(
-            $this->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id'),
+            $this->getTenantColumnName(),
             $tenantId
         );
     }
@@ -49,8 +79,6 @@ trait BelongsToTenant
 
     public function getTenantId(): ?string
     {
-        $column = $this->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id');
-
-        return $this->{$column};
+        return $this->{$this->getTenantColumnName()};
     }
 }

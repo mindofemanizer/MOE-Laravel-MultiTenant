@@ -19,31 +19,44 @@ class TenantScope implements Scope
             return;
         }
 
-        $column = $this->getTenantColumn($model);
-
-        $builder->where($column, Tenant::id());
+        $builder->where($this->getTenantColumn($model), Tenant::id());
     }
 
-    public function extend(Builder $builder, Model $model): void
+    /**
+     * Daftarkan macro pada builder.
+     *
+     * Catatan: Laravel memanggil `$scope->extend($builder)` dengan SATU
+     * argumen (lihat Illuminate\Database\Eloquent\Builder::withGlobalScope()).
+     * Signature ini harus tetap `extend(Builder $builder)` — menambahkan
+     * parameter wajib akan memicu ArgumentCountError di setiap model.
+     */
+    public function extend(Builder $builder): void
     {
-        $builder->macro('byTenant', function (Builder $builder) use ($model) {
+        $scope = $this;
+
+        $builder->macro('byTenant', function (Builder $builder) use ($scope) {
             if (! Tenant::has()) {
                 return $builder->whereRaw('1 = 0');
             }
 
             return $builder->where(
-                $this->getTenantColumn($model),
+                $scope->getTenantColumn($builder->getModel()),
                 Tenant::id()
             );
         });
 
-        $builder->macro('allTenants', function (Builder $builder) {
-            return $builder->withoutGlobalScope($this);
+        $builder->macro('allTenants', function (Builder $builder) use ($scope) {
+            return $builder->withoutGlobalScope($scope);
         });
     }
 
-    protected function getTenantColumn(Model $model): string
+    public function getTenantColumn(Model $model): string
     {
-        return $model->getTenantColumnName ?? config('moe-multitenant.tenant_column', 'tenant_id');
+        // Model yang memakai trait BelongsToTenant menyediakan method ini.
+        if (method_exists($model, 'getTenantColumnName')) {
+            return $model->getTenantColumnName();
+        }
+
+        return config('moe-multitenant.tenant_column', 'tenant_id');
     }
 }

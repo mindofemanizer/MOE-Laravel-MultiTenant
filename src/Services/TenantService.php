@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Moe\MultiTenant\Services;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Moe\MultiTenant\Contracts\TenantContextInterface;
 use Moe\MultiTenant\Exceptions\TenantNotFoundException;
 use Moe\MultiTenant\Models\Tenant;
 
 class TenantService
 {
     public function __construct(
-        protected TenantContext $context
+        protected TenantContextInterface $context
     ) {}
 
     public function create(array $data): Tenant
