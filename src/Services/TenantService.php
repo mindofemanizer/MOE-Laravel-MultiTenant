@@ -85,6 +85,8 @@ class TenantService
 
     public function current(): ?Tenant
     {
-        return $this->context->current();
+        $tenant = $this->context->current();
+
+        return $tenant instanceof Tenant ? $tenant : null;
     }
 }

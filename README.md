@@ -1,6 +1,6 @@
-﻿# MOE Laravel MultiTenant
+# MOE Laravel MultiTenant
 
-Multi-tenancy untuk Laravel â€” trait `BelongsToTenant`, `TenantScope`, middleware, dan konteks tenant.
+Multi-tenancy untuk Laravel — trait `BelongsToTenant`, `TenantScope`, middleware, dan konteks tenant.
 
 ## Persyaratan
 
@@ -169,4 +169,4 @@ composer test
 
 ## Lisensi
 
-MIT Â© MOE (MindOfEmanizer)
+MIT © MOE (MindOfEmanizer)
