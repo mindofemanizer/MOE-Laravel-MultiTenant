@@ -4,13 +4,13 @@ Multi-tenancy untuk Laravel — trait `BelongsToTenant`, `TenantScope`, middlewa
 
 ## Persyaratan
 
-- PHP `^8.2`
+- PHP `^8.3`
 - Laravel `^11 | ^12 | ^13`
 
 ## Instalasi
 
 ```bash
-composer require moe/laravel-multi-tenant:dev-main
+composer require moe/laravel-multi-tenant:^1.0
 php artisan vendor:publish --provider="Moe\\MultiTenant\\MultiTenantServiceProvider" --tag="moe-multitenant-config"
 php artisan migrate
 ```
