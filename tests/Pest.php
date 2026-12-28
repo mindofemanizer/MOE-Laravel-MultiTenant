@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Moe\MultiTenant\Tests\TestCase;
 
